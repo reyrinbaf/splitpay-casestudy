@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SplitPay SDK — Case Study</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --white: #ffffff;
+      --ink: #111111;
+      --mid: #444444;
+      --soft: #888888;
+      --rule: #e5e5e5;
+      --bg: #f7f7f7;
+      --accent: #2563EB;
+      --accent-tint: #eff6ff;
+      --green: #16a34a;
+      --green-tint: #f0fdf4;
+      --red: #dc2626;
+      --red-tint: #fef2f2;
+      --amber: #d97706;
+      --amber-tint: #fffbeb;
+      --col-left: 220px;
+      --gap: 80px;
+      --max: 1100px;
+      --pad: 48px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.75;
+      font-weight: 300;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 var(--pad);
+      background: rgba(255, 255, 255, 0);
+      transition: background 0.25s, border-color 0.25s;
+      border-bottom: 1px solid transparent;
+    }
+
+    nav.scrolled {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom-color: var(--rule);
+    }
+
+    .nav-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-back {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--soft);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-back:hover {
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--soft);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    /* Progress */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: var(--ink);
+      z-index: 200;
+      transition: width 0.08s linear;
+      width: 0%;
+    }
+
+    /* Wrap */
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 var(--pad);
+    }
+
+    /* Editorial grid */
+    .editorial {
+      display: grid;
+      grid-template-columns: var(--col-left) 1fr;
+      gap: 0 var(--gap);
+      padding: 80px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .editorial:last-child {
+      border-bottom: none;
+    }
+
+    .ed-left {
+      padding-top: 4px;
+    }
+
+    .section-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--soft);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(14px, 2vw, 18px);
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 120px 0 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .breadcrumb {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--soft);
+      letter-spacing: 0.04em;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeUp 0.5s 0s ease forwards;
+    }
+
+    .breadcrumb a {
+      color: var(--soft);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--ink);
+    }
+
+    .breadcrumb .sep {
+      color: var(--rule);
+    }
+
+    .breadcrumb .cur {
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      margin-bottom: 20px;
+      max-width: 760px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--mid);
+      max-width: 620px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .meta-cell {
+      padding: 20px 24px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .meta-cell:first-child {
+      padding-left: 0;
+    }
+
+    .meta-cell:last-child {
+      border-right: none;
+    }
+
+    .meta-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--soft);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .meta-value {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    /* Typography */
+    h2 {
+      font-size: clamp(20px, 3vw, 30px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--mid);
+      margin-bottom: 14px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Callout */
+    .callout {
+      border-left: 2px solid var(--ink);
+      padding: 14px 18px;
+      background: var(--bg);
+      margin: 24px 0;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .callout p {
+      font-size: 14px;
+      font-style: italic;
+      color: var(--ink);
+      margin-bottom: 0;
+      line-height: 1.65;
+    }
+
+    /* Before/After */
+    .ba {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 28px 0;
+    }
+
+    .ba-col--before {
+      background: var(--white);
+    }
+
+    .ba-col--after {
+      background: var(--bg);
+    }
+
+    .ba-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ba-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ba-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+
+    .ba-col--after .ba-label {
+      color: var(--green);
+    }
+
+    .ba-items {
+      padding: 4px 0;
+    }
+
+    .ba-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 13px;
+      color: var(--mid);
+      line-height: 1.5;
+    }
+
+    .ba-item:last-child {
+      border-bottom: none;
+    }
+
+    .ba-item::before {
+      content: '—';
+      color: #ccc;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .ba-col--after .ba-item::before {
+      content: '✓';
+      color: var(--green);
+    }
+
+    /* Stat row */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin: 28px 0;
+    }
+
+    .stat-cell {
+      padding: 24px;
+      border-right: 1px solid var(--rule);
+      text-align: center;
+    }
+
+    .stat-cell:last-child {
+      border-right: none;
+    }
+
+    .stat-num {
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+
+    /* Item list */
+    .item-list {
+      border-top: 1px solid var(--rule);
+      margin: 24px 0;
+    }
+
+    .item-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--rule);
+      padding: 14px 0;
+    }
+
+    .item-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--soft);
+      width: 32px;
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .item-text {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.65;
+    }
+
+    .item-text strong {
+      color: var(--ink);
+    }
+
+    /* Decision log */
+    .decision-log {
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 24px 0;
+    }
+
+    .dl-head {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 1.8fr;
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dl-head-cell {
+      padding: 10px 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--soft);
+      border-right: 1px solid var(--rule);
+    }
+
+    .dl-head-cell:last-child {
+      border-right: none;
+    }
+
+    .dl-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 1.8fr;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dl-row:last-child {
+      border-bottom: none;
+    }
+
+    .dl-cell {
+      padding: 14px;
+      font-size: 13px;
+      color: var(--mid);
+      line-height: 1.6;
+      border-right: 1px solid var(--rule);
+    }
+
+    .dl-cell:last-child {
+      border-right: none;
+    }
+
+    .dl-cell strong {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    /* Accordion steps */
+    .steps {
+      margin: 20px 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .step {
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 0;
+      user-select: none;
+    }
+
+    .step-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--soft);
+      width: 22px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .step-title {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .step-plus {
+      font-size: 16px;
+      color: var(--soft);
+      transition: transform 0.25s;
+      line-height: 1;
+    }
+
+    .step.open .step-plus {
+      transform: rotate(45deg);
+    }
+
+    .step-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+      padding-left: 36px;
+    }
+
+    .step.open .step-body {
+      max-height: 600px;
+    }
+
+    .step-body p {
+      font-size: 13px;
+      color: var(--soft);
+      padding-bottom: 14px;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    /* Code block */
+    .code-wrap {
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 24px 0;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .code-filename {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--soft);
+      letter-spacing: 0.04em;
+    }
+
+    .copy-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--soft);
+      background: none;
+      border: 1px solid var(--rule);
+      padding: 3px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .copy-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.75;
+      background: var(--white);
+    }
+
+    .kw {
+      color: #7c3aed;
+    }
+
+    .fn {
+      color: #0369a1;
+    }
+
+    .str {
+      color: #16a34a;
+    }
+
+    .cm {
+      color: var(--soft);
+      font-style: italic;
+    }
+
+    .attr {
+      color: #b45309;
+    }
+
+    .val {
+      color: #16a34a;
+    }
+
+    /* Sub label */
+    .sub-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--soft);
+      display: block;
+      margin-bottom: 14px;
+      margin-top: 32px;
+    }
+
+    .sub-label:first-child {
+      margin-top: 0;
+    }
+
+    /* Pull quote */
+    .pull-quote {
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 24px 0;
+      margin: 24px 0;
+      font-size: clamp(15px, 2vw, 18px);
+      font-weight: 400;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      line-height: 1.5;
+    }
+
+    .pull-quote .attr {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-top: 10px;
+      font-style: normal;
+    }
+
+    /* Risk grid */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      margin: 24px 0;
+    }
+
+    .risk-card {
+      background: var(--white);
+      padding: 22px;
+    }
+
+    .risk-card .risk-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .risk-card p {
+      font-size: 13px;
+      color: var(--mid);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .risk-divider {
+      border: none;
+      border-top: 1px dashed var(--rule);
+      margin: 12px 0;
+    }
+
+    /* Screenshot slot */
+    .screenshot-slot {
+      border: 1px dashed var(--rule);
+      border-radius: 2px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--soft);
+      margin: 28px 0;
+      background: var(--bg);
+    }
+
+    .screenshot-slot p {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+
+    .badge-blue {
+      background: #e8f0fe;
+      color: #1a56a3;
+    }
+
+    .badge-green {
+      background: #e8f5ec;
+      color: #1a6b3c;
+    }
+
+    .badge-gray {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    /* Figma link style for CTA links */
+    .figma-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 10px 16px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      margin: 4px 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .figma-link:hover {
+      background: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .figma-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .figma-links-row .figma-link {
+      margin: 0;
+    }
+
+    /* Footer */
+    footer {
+      padding: 48px var(--pad);
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-left {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+
+    .footer-right {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--soft);
+    }
+
+    .footer-right a {
+      color: var(--soft);
+      text-decoration: none;
+    }
+
+    .footer-right a:hover {
+      color: var(--ink);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .d1 {
+      transition-delay: 0.08s;
+    }
+
+    .d2 {
+      transition-delay: 0.16s;
+    }
+
+    .d3 {
+      transition-delay: 0.24s;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      :root {
+        --col-left: 160px;
+        --gap: 48px;
+        --pad: 32px;
+      }
+
+      .meta-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .stat-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --pad: 20px;
+      }
+
+      nav {
+        padding: 0 20px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .editorial {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 48px 0;
+      }
+
+      .ed-left {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+
+      .section-title {
+        font-size: 14px;
+      }
+
+      .meta-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .ba {
+        grid-template-columns: 1fr;
+      }
+
+      .dl-head,
+      .dl-row {
+        grid-template-columns: 1fr;
+      }
+
+      .risk-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-row {
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="progress" id="progress"></div>
+
+  <nav id="nav">
+    <div class="nav-inner">
+      <a href="https://nkhltwr.framer.website/" class="nav-back">← Back Home</a>
+      <ul class="nav-links">
+        <li><a href="#what">What we built</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#decisions">Decisions</a></li>
+        <li><a href="#integrate">Integrate</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="breadcrumb">
+        <a href="https://nkhltwr.framer.website/work">All work</a>
+        <span class="sep">/</span>
+        <span class="cur">SplitPay SDK</span>
+        <span class="sep">·</span>
+        <span>4 min read</span>
+      </div>
+      <h1 class="reveal d1">SplitPay SDK: Post-payment bill splitting for any merchant</h1>
+      <p class="hero-sub reveal d2">Group payments are broken everywhere. Someone pays the full amount, then chases
+        friends on WhatsApp for their share. No merchant solves this at checkout. So we built a plug-and-play SDK that
+        does.</p>
+      
+        <span class="sub-label reveal">Try it</span>
+          <div class="figma-links-row reveal">
+            <a class="figma-link" href="https://www.loom.com/share/12a748053ca34dea9f38b9d4733defe4" target="_blank" rel="noopener noreferrer">View demo →</a>
+            <a class="figma-link" href="https://github.com/reyrinbaf" target="_blank" rel="noopener noreferrer">GitHub (coming soon) →</a>
+            <a class="figma-link" href="https://reyrinbaf.github.io/splitpay-docs/" target="_blank" rel="noopener noreferrer">Read the docs →</a>
+          </div>
+      <div class="meta-grid reveal d3">
+        <div class="meta-cell">
+          <span class="meta-label">Type</span>
+          <span class="meta-value">Open source SDK</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Stack</span>
+          <span class="meta-value">React · UPI · Node</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Install</span>
+          <span class="meta-value"> <span class="kw">npm</span> <span class="fn">install</span> <span class="attr">splitpay-sdk</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Integration</span>
+          <span class="meta-value">5 lines of code</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshot hero slot -->
+  <div class="wrap">
+    <div class="screenshot-slot" style="margin-top: 0; border-top: none; min-height: 440px; display: flex; justify-content: center; align-items: center; background: #fff;">
+      <!-- Loom video walkthrough embed -->
+      <iframe
+        src="https://www.loom.com/share/12a748053ca34dea9f38b9d4733defe4"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        style="width: 100%; max-width: 700px; height: 400px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); background: #fff;">
+      </iframe>
+    </div>
+  </div>
+
+  <!-- 02 What we built -->
+  <section id="what">
+    <div class="wrap">
+      <div class="editorial reveal">
+        <div class="ed-left">
+          <span class="section-num">02</span>
+          <span class="section-title">What we built</span>
+        </div>
+        <div class="ed-right">
+          <h2>A plug-and-play SDK. One install. Any merchant.</h2>
+          <p>SplitPay is a post-payment splitting layer. It activates after checkout completes — no changes to the
+            payment flow, no merchant gateway requirements, no registration overhead. One npm install. The SDK handles
+            everything.</p>
+
+          <div class="callout reveal">
+            <p>The key design decision: money never moves through SplitPay. Recipients pay the initiator directly via
+              UPI deep link — P2P. SplitPay only tracks who's confirmed. This keeps the architecture clean and
+              eliminates the need for merchant account registration entirely.</p>
+          </div>
+
+          <span class="sub-label reveal">Key features</span>
+          <div class="item-list reveal">
+            <div class="item-row">
+              <span class="item-num">01</span>
+              <span class="item-text"><strong>Post-payment, zero disruption</strong> — Activates after checkout
+                completes. Your existing payment flow is untouched.</span>
+            </div>
+            <div class="item-row">
+              <span class="item-num">02</span>
+              <span class="item-text"><strong>UPI deep links</strong> — Opens GPay, PhonePe, Paytm, or any UPI app
+                directly. No app install required for recipients.</span>
+            </div>
+            <div class="item-row">
+              <span class="item-num">03</span>
+              <span class="item-text"><strong>Per-person links</strong> — Each recipient gets their own addressed link.
+                Named, attributed, trackable.</span>
+            </div>
+            <div class="item-row">
+              <span class="item-num">04</span>
+              <span class="item-text"><strong>Live split status</strong> — The initiator's order page shows who's
+                confirmed, who's pending. Rahul ✓ &nbsp; Priya ✓ &nbsp; Sneha ⏳</span>
+            </div>
+            <div class="item-row">
+              <span class="item-num">05</span>
+              <span class="item-text"><strong>A/B tested</strong> — Two variants built and live. Single shared link vs
+                unique per-person links. Toggle to compare. <span class="badge badge-blue">Experiment</span></span>
+            </div>
+            <div class="item-row">
+              <span class="item-num">06</span>
+              <span class="item-text"><strong>Fully themeable</strong> — Pass a theme object to match your brand.
+                Colors, radius, font. Zero visual conflict with the host merchant site.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 How it works -->
+  <section id="how">
+    <div class="wrap">
+      <div class="editorial reveal">
+        <div class="ed-left">
+          <span class="section-num">03</span>
+          <span class="section-title">How it works</span>
+        </div>
+        <div class="ed-right">
+          <h2>Six steps. End to end.</h2>
+
+          <div class="steps reveal">
+            <div class="step" onclick="toggleStep(this)">
+              <div class="step-head">
+                <span class="step-num">01</span>
+                <span class="step-title">Customer completes checkout normally</span>
+                <span class="step-plus">+</span>
+              </div>
+              <div class="step-body">
+                <p>No change to the payment flow whatsoever. The merchant's existing gateway handles payment as usual.
+                  SplitPay doesn't intercept, modify, or observe the transaction.</p>
+              </div>
+            </div>
+            <div class="step" onclick="toggleStep(this)">
+              <div class="step-head">
+                <span class="step-num">02</span>
+                <span class="step-title">"Split this payment" CTA appears on the confirmation page</span>
+                <span class="step-plus">+</span>
+              </div>
+              <div class="step-body">
+                <p>The SplitPayTrigger component renders below the order summary. This is the entire merchant
+                  integration — one component, five props. The CTA card is self-contained and doesn't conflict with
+                  surrounding UI.</p>
+              </div>
+            </div>
+            <div class="step" onclick="toggleStep(this)">
+              <div class="step-head">
+                <span class="step-num">03</span>
+                <span class="step-title">Payer enters their UPI ID and split count</span>
+                <span class="step-plus">+</span>
+              </div>
+              <div class="step-body">
+                <p>The modal opens. Payer enters their UPI ID (e.g. xyz@upi) and selects how many people they're
+                  splitting with. Per-person amount calculates live, rounding handled correctly so the total always
+                  matches exactly.</p>
+              </div>
+            </div>
+            <div class="step" onclick="toggleStep(this)">
+              <div class="step-head">
+                <span class="step-num">04</span>
+                <span class="step-title">Unique links generated per person</span>
+                <span class="step-plus">+</span>
+              </div>
+              <div class="step-body">
+                <p>One link per recipient. Format: splitpay.io/s/{splitId}/{personSlug}. Each link is pre-addressed —
+                  when Priya opens hers, the page already knows it's Priya and shows her exact amount. Copy and share
+                  via WhatsApp, iMessage, whatever channel the group already uses.</p>
+              </div>
+            </div>
+            <div class="step" onclick="toggleStep(this)">
+              <div class="step-head">
+                <span class="step-num">05</span>
+                <span class="step-title">Recipient opens link, pays via UPI</span>
+                <span class="step-plus">+</span>
+              </div>
+              <div class="step-body">
+                <p>The recipient page shows what they owe, what for, and a single "Pay via UPI" button. On mobile this
+                  fires a UPI deep link that opens their preferred app with amount and UPI ID pre-filled. On desktop, a
+                  QR code is shown as fallback. The recipient pays inside their UPI app — money goes directly to the
+                  initiator's UPI ID. SplitPay is not in the money flow.</p>
+              </div>
+            </div>
+            <div class="step" onclick="toggleStep(this)">
+              <div class="step-head">
+                <span class="step-num">06</span>
+                <span class="step-title">Recipient self-confirms. Order page updates.</span>
+                <span class="step-plus">+</span>
+              </div>
+              <div class="step-body">
+                <p>After paying in their UPI app, the recipient returns to the split page and taps "I've paid." This
+                  fires POST /confirm. The initiator's order detail page updates to show that person as confirmed. The
+                  split dashboard shows named status for all members.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Design decisions -->
+  <section id="decisions">
+    <div class="wrap">
+      <div class="editorial reveal">
+        <div class="ed-left">
+          <span class="section-num">04</span>
+          <span class="section-title">Design decisions</span>
+        </div>
+        <div class="ed-right">
+          <h2>Every decision came from a real constraint.</h2>
+
+          <div class="decision-log reveal">
+            <div class="dl-head">
+              <div class="dl-head-cell">Decision</div>
+              <div class="dl-head-cell">What we chose</div>
+              <div class="dl-head-cell">Why — the constraint</div>
+            </div>
+            <div class="dl-row">
+              <div class="dl-cell"><strong>Post vs pre-payment split</strong></div>
+              <div class="dl-cell">Post-payment only. Checkout completes first, SDK activates after.</div>
+              <div class="dl-cell">Pre-payment splitting holds merchant inventory while waiting for all parties.
+                Merchants can't do this. Post-payment eliminates merchant-side complexity entirely.</div>
+            </div>
+            <div class="dl-row">
+              <div class="dl-cell"><strong>Payment gateway vs UPI deep link</strong></div>
+              <div class="dl-cell">UPI deep link — money moves P2P from recipient to initiator's UPI ID.</div>
+              <div class="dl-cell">Razorpay's gateway requires merchant registration. Individual users can't accept
+                payments through it. UPI deep links require no account, no registration, no gateway. SplitPay never
+                touches money.</div>
+            </div>
+            <div class="dl-row">
+              <div class="dl-cell"><strong>Automatic confirmation vs self-confirm</strong></div>
+              <div class="dl-cell">Self-confirm trust model — recipient taps "I've paid" after paying.</div>
+              <div class="dl-cell">No webhook is possible without a payment gateway. Self-confirm works — it's how
+                WhatsApp group accountability works. Social trust is a valid UX pattern for people who know each other.
+              </div>
+            </div>
+            <div class="dl-row">
+              <div class="dl-cell"><strong>Single link vs unique per-person</strong></div>
+              <div class="dl-cell">Both — A/B experiment. Unique per-person is the recommended default.</div>
+              <div class="dl-cell">Single link can't attribute who paid — breaks named status on the order page. Unique
+                links enable named confirmation and a clean V2 webhook upgrade path. Rather than guess, we built both
+                and A/B tested.</div>
+            </div>
+          </div>
+
+          <div class="pull-quote reveal">
+            The A/B isn't cosmetic. Variant A proves the concept works today with zero infrastructure. Variant B defines
+            exactly what would need to be built to make confirmation automatic. Together they're a product roadmap, not
+            just a design choice.
+            <span class="attr">A/B experiment rationale</span>
+          </div>
+
+          <span class="sub-label reveal">Failure modes we designed for</span>
+          <div class="risk-grid reveal">
+            <div class="risk-card">
+              <span class="risk-label">Rounding errors</span>
+              <p>₹12,400 ÷ 3 doesn't divide cleanly. A naive implementation creates floating point leakage where the
+                split totals ₹12,399 or ₹12,401.</p>
+              <div class="risk-divider"></div>
+              <p>Floor division per recipient, remainder added to the initiator's share. Split always sums exactly to
+                total. Initiator already paid, so they absorb the ₹1 difference.</p>
+            </div>
+            <div class="risk-card">
+              <span class="risk-label">Desktop UPI</span>
+              <p>UPI deep links don't open on desktop. The "Pay via UPI" button silently fails — user has no recovery
+                path.</p>
+              <div class="risk-divider"></div>
+              <p>UPI deep link attempt fires. If no app responds within 1.5s, QR code is shown prominently. Desktop
+                users scan with their phone. No dead end.</p>
+            </div>
+            <div class="risk-card">
+              <span class="risk-label">Partial adoption</span>
+              <p>Initiator creates a split. One recipient ignores the link. The split is never settled but the system
+                has no way to escalate.</p>
+              <div class="risk-divider"></div>
+              <p>Self-confirm is trust-based by design. The order page shows pending status permanently. V2 with webhook
+                callbacks closes this gap. Documented as a known limitation, not hidden.</p>
+            </div>
+          </div>
+
+          <span class="sub-label reveal">V2 — when the infrastructure exists</span>
+          <div class="callout reveal">
+            <p>The self-confirm model works for V1. V2 needs a gateway that lets individuals accept payments without
+              merchant registration. When that exists — the Members table already has a <code
+                style="font-family: 'DM Mono', monospace;">paid</code> field, the webhook slot is architecturally built
+              in, no merchant integration changes required. The V1 architecture was designed to upgrade without breaking
+              changes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Integration -->
+  <section id="integrate">
+    <div class="wrap">
+      <div class="editorial reveal">
+        <div class="ed-left">
+          <span class="section-num">05</span>
+          <span class="section-title">Integration</span>
+        </div>
+        <div class="ed-right">
+          <h2>Five lines. Any merchant confirmation page.</h2>
+          <p>Drop the trigger component onto your confirmation page. Pass the order details. The SDK handles the modal,
+            link generation, recipient page, and status tracking.</p>
+
+          <div class="code-wrap reveal">
+            <div class="code-header">
+              <span class="code-filename">Confirmation.jsx</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><span class="kw">import</span> { SplitPayTrigger } <span class="kw">from</span> <span class="str">'splitpay-sdk'</span>
+<span class="kw">import</span> <span class="str">'splitpay-sdk/dist/splitpay.css'</span>
+
+<span class="cm">// Drop into your confirmation page — that's the entire integration</span>
+&lt;SplitPayTrigger
+  amount={12400}
+  currency=<span class="str">"INR"</span>
+  orderId=<span class="str">"ORD-20489"</span>
+  description=<span class="str">"Mumbai → Goa flight · IndiGo · 14 Jul"</span>
+  merchantName=<span class="str">"SkyBook"</span>
+  variant=<span class="str">"unique"</span>
+  theme={{ primaryColor: <span class="str">'#your-brand-color'</span> }}
+  onSplitCreated={(data) =&gt; console.log(data)}
+/&gt;</pre>
+          </div>
+
+          <span class="sub-label reveal">Try it</span>
+          <div class="figma-links-row reveal">
+            <a class="figma-link" href="https://www.loom.com/share/12a748053ca34dea9f38b9d4733defe4" target="_blank" rel="noopener noreferrer">View demo →</a>
+            <a class="figma-link" href="https://github.com/reyrinbaf" target="_blank" rel="noopener noreferrer">GitHub (coming soon) →</a>
+            <a class="figma-link" href="https://reyrinbaf.github.io/splitpay-docs/" target="_blank" rel="noopener noreferrer">Read the docs →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-left">SplitPay SDK · NIKHIL TIWARI · 2026</div>
+    <div class="footer-right">
+      <a href="https://github.com/reyrinbaf">GitHub (Nikhil Tiwari)</a> &nbsp;·&nbsp;
+    </div>
+  </footer>
+
+  <script>
+    // Progress bar + nav scroll
+    const prog = document.getElementById('progress');
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+      prog.style.width = pct + '%';
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    reveals.forEach(el => obs.observe(el));
+
+    // Accordion
+    function toggleStep(el) {
+      const open = el.classList.contains('open');
+      document.querySelectorAll('.step.open').forEach(s => s.classList.remove('open'));
+      if (!open) el.classList.add('open');
+    }
+
+    // Copy code
+    function copyCode(btn) {
+      const code = `import { SplitPayTrigger } from 'splitpay-sdk'
+import 'splitpay-sdk/dist/splitpay.css'
+
+<SplitPayTrigger
+  amount={12400}
+  currency="INR"
+  orderId="ORD-20489"
+  description="Mumbai → Goa flight · IndiGo · 14 Jul"
+  merchantName="SkyBook"
+  variant="unique"
+  theme={{ primaryColor: '#your-brand-color' }}
+  onSplitCreated={(data) => console.log(data)}
+/>`;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      });
+    }
+  </script>
+
+</body>
+
+</html>
